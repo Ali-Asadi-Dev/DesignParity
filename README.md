@@ -1,14 +1,28 @@
 # DesignParity
 
-**Does the screen you built match the design?** DesignParity compares a running iOS Simulator screen (or any screenshot) with its Figma frame and tells you exactly what differs, in points: missing or changed text, elements that moved or changed size, and every area that looks different.
-
-It is built for the loop AI coding agents run: *implement a screen → check it against the design → fix → check again*. Use it as an **MCP server** in Claude Code, Cursor or any MCP client, as a **CLI**, or as a **CI gate**.
+Find missing labels, shifted elements and color changes between a design and an iOS screenshot. Run the same Swift comparison from the command line, in CI or through an MCP client.
 
 [![CI](https://github.com/Ali-Asadi-Dev/DesignParity/actions/workflows/ci.yml/badge.svg)](https://github.com/Ali-Asadi-Dev/DesignParity/actions/workflows/ci.yml)
 
-## What it reports
+## A 12-point shift on a screen that still matches 98.36%
 
-The [example](Examples) is a real app screen with three planted mistakes: a label removed, a section shifted down, an icon recolored. CI runs `parity compare` on it on macOS; this is its output:
+| Reference | Screenshot | Detected changes |
+|:---:|:---:|:---:|
+| <img src="Examples/design.png" width="220" alt="Tamdid design with six active subscriptions"> | <img src="Examples/actual.png" width="220" alt="Screen with a missing count, a changed icon and a lower list"> | <img src="https://raw.githubusercontent.com/Ali-Asadi-Dev/DesignParity/71d3f0bc6ae8ec614661d06e0a6d22505cb2e996/overlay.png" width="220" alt="Overlay highlighting the missing count, icon and shifted rows"> |
+
+The screenshot drops the subscription count, changes an icon color and moves the next section down by 12 points. Nine text labels move together, so the report groups them into a single layout change.
+
+### Try it locally
+
+Run from the repository root on macOS with Xcode installed. The [two images](Examples) are included. This example works without a simulator or Figma credentials.
+
+```sh
+swift run parity compare Examples/design.png Examples/actual.png --width-points 420 --ignore-top 59 --output parity-report
+```
+
+Exit status `1` is expected for this example. Open `parity-report/overlay.png` to see the differences or [read the CI report](https://github.com/Ali-Asadi-Dev/DesignParity/blob/example-output/report.md).
+
+### Sample output
 
 ```
 ## ❌ Differs from the design: 11 areas — 98.36% of pixels match
@@ -24,9 +38,7 @@ The [example](Examples) is a real app screen with three planted mistakes: a labe
 …
 ```
 
-All three are found, and the report says where and by how much, in points. Note the 98.36%: a screen can match almost every pixel and still be wrong, so DesignParity fails on any real difference, not on a percentage.
-
-It also writes `overlay.png` (the screenshot faded, differences in red, areas outlined), `report.json` for tools, and `report.md`. The latest output from CI is on the [`example-output`](https://github.com/Ali-Asadi-Dev/DesignParity/tree/example-output) branch.
+Each run writes an annotated screenshot (`overlay.png`), a machine-readable report (`report.json`) and a review summary (`report.md`).
 
 ## How it works
 
